@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String @id @default(uuid())
+  name               String
+  email              String @unique
+  accessToken        String?
+  refreshToken       String?
+
+  emails             Email[]
+
+  createdAt          DateTime @default(now())
+}
+
+model Email {
+  id                 String @id @default(uuid())
+  gmailMessageId     String
+  threadId           String
+
+  sender             String
+  subject            String
+  body               String
+
+  userId             String
+  user               User @relation(fields:[userId], references:[id])
+
+  drafts             Draft[]
+
+  createdAt          DateTime @default(now())
+}
+
+model Draft {
+  id                 String @id @default(uuid())
+
+  generatedContent   String
+  editedContent      String?
+
+  tone               String
+
+  status             String
+
+  emailId            String
+  email              Email @relation(fields:[emailId], references:[id])
+
+  createdAt          DateTime @default(now())
+}
+
+model AuditLog {
+  id                 String @id @default(uuid())
+
+  action             String
+  details            String
+
+  createdAt          DateTime @default(now())
+}
